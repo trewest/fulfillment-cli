@@ -139,7 +139,7 @@ func (c *runnerContext) run(cmd *cobra.Command, args []string) error {
 				"Object": c.helper.Singular(),
 				"Ref":    ref,
 			})
-			return nil
+			return exit.Error(1)
 		case 1:
 			objects = append(objects, matches[0])
 		default:
@@ -149,7 +149,7 @@ func (c *runnerContext) run(cmd *cobra.Command, args []string) error {
 				"Ref":     ref,
 				"Total":   len(matches),
 			})
-			return nil
+			return exit.Error(1)
 		}
 	}
 
