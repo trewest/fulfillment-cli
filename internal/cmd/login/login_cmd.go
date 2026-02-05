@@ -415,6 +415,31 @@ func (c *runnerContext) fetchMetadata(ctx context.Context,
 
 func (c *runnerContext) selectTokenIssuer(ctx context.Context, metadata *metadatav1.Authn) (result string, err error) {
 	advertisedIssuers := metadata.GetTrustedTokenIssuers()
+
+	// If the user explicitly provided an OAuth issuer, use it:
+	if c.args.oauthIssuer != "" {
+		result = c.args.oauthIssuer
+		// Optionally validate that it's in the advertised list, but allow it anyway
+		// since the user explicitly requested it:
+		found := false
+		for _, issuer := range advertisedIssuers {
+			if issuer == result {
+				found = true
+				break
+			}
+		}
+		if !found && len(advertisedIssuers) > 0 {
+			c.logger.WarnContext(
+				ctx,
+				"User-specified issuer is not in the advertised list",
+				slog.String("specified", result),
+				slog.Any("advertised", advertisedIssuers),
+			)
+		}
+		return
+	}
+
+	// Otherwise, select from advertised issuers:
 	if len(advertisedIssuers) > 0 {
 		result = advertisedIssuers[0]
 		if len(advertisedIssuers) > 1 {
